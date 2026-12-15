@@ -1,0 +1,11 @@
+@AutoService.Api_HostAddress = http://localhost:5221
+
+GET {{AutoService.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{AutoService.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
