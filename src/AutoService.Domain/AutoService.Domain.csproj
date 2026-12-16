@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\tests\AutoService.Tests\AutoService.Tests.csproj" />
+  </ItemGroup>
+
 </Project>
