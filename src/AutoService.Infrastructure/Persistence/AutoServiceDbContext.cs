@@ -1,11 +1,13 @@
 ﻿using AutoService.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using AutoService.Application.Abstractions;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace AutoService.Infrastructure.Persistence;
-public class AutoServiceDbContext : DbContext
+public class AutoServiceDbContext : DbContext, IAppDbContext
 {
     public AutoServiceDbContext(DbContextOptions<AutoServiceDbContext> options) 
         : base(options) { }

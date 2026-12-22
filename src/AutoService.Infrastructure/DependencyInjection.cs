@@ -5,6 +5,7 @@ using System.Text;
 using AutoService.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using AutoService.Application.Abstractions;
 
 namespace AutoService.Infrastructure;
 
@@ -15,6 +16,8 @@ public static class DependencyInjection
     {
         services.AddDbContext<AutoServiceDbContext>(options =>
             options.UseNpgsql(connectionString));
+
+        services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AutoServiceDbContext>());
 
         return services;
     }
