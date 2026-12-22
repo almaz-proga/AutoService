@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AutoService.Domain\AutoService.Domain.csproj" />
+    <ProjectReference Include="..\AutoService.Application\AutoService.Application.csproj" />
   </ItemGroup>
 
 </Project>

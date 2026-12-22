@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/AutoService.Api/AutoService.Api.csproj" />
+    <Project Path="src/AutoService.Application/AutoService.Application.csproj" />
     <Project Path="src/AutoService.Domain/AutoService.Domain.csproj" />
     <Project Path="src/AutoService.Infrastructure/AutoService.Infrastructure.csproj" />
   </Folder>

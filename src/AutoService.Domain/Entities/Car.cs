@@ -48,4 +48,9 @@ public class Car
             throw new DomainException("Пробег не может уменьшаться.");
         Mileage = newMileage;
     }
+
+    public void UpdateDetails(string licensePlate)
+    {
+        LicensePlate = Guard.NotEmpty(licensePlate, "Госномер").ToUpperInvariant();
+    }
 }
