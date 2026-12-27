@@ -1,5 +1,5 @@
 ﻿using AutoService.Application.Cars;
-using AutoService.Application.Clients;
+
 using AutoService.Application.Common;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,13 +10,13 @@ namespace AutoService.Api.Controllers;
 public class CarsController(ICarService cars) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<PagedResult<ClientResponse>>> Search(
+    public async Task<ActionResult<PagedResult<CarResponse>>> Search(
         [FromQuery] string? search,
         [FromQuery] int page = 1,
-        [FromQuery] int pagrSize = 20,
+        [FromQuery] int pageSize = 20,
         CancellationToken ct = default)
     {
-        return Ok(await cars.SearchAsync(search, page, pagrSize, ct));
+        return Ok(await cars.SearchAsync(search, page, pageSize, ct));
     }
 
     [HttpGet("{id:int}")]
@@ -46,6 +46,7 @@ public class CarsController(ICarService cars) : ControllerBase
         return Ok(await cars.UpdateAsync(id, request, ct));
     }
 
+    [HttpPatch("{id:int}/mileage")]
     public async Task<ActionResult<CarResponse>> UpdateMileage(
         int id, UpdateMileageRequest request, CancellationToken ct)
     {

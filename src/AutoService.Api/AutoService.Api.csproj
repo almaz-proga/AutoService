@@ -17,7 +17,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\tests\AutoService.Tests\AutoService.Tests.csproj" />
     <ProjectReference Include="..\AutoService.Domain\AutoService.Domain.csproj" />
     <ProjectReference Include="..\AutoService.Infrastructure\AutoService.Infrastructure.csproj" />
     <ProjectReference Include="..\AutoService.Application\AutoService.Application.csproj" />

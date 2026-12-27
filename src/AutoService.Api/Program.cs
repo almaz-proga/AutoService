@@ -19,17 +19,19 @@ builder.Services.AddApplication();
 
 var app = builder.Build();
 
-
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler();
+}
+
+if (app.Environment.IsDevelopment())
+{
     app.MapOpenApi();
     app.MapScalarApiReference();
-    
 }
 
 app.UseHttpsRedirection();
+
 app.MapControllers();
 
 app.Run();

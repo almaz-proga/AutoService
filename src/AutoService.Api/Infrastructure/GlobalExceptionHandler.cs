@@ -1,5 +1,6 @@
 ﻿using AutoService.Application.Common;
 using AutoService.Domain.Common;
+using AutoService.Domain.Entities;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,26 +13,53 @@ public class GlobalExceptionHandler(
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext, Exception exception, CancellationToken ct)
     {
-        var (status, title) = exception switch
+        var (statusCode, title, detail) = exception switch
         {
-            DomainException => (StatusCodes.Status400BadRequest, "Нарушено бизнес-правило."),
-            NotFoundException => (StatusCodes.Status404NotFound, "Ресурс не найден."),
-            ConflictException => (StatusCodes.Status409Conflict, "Конфликт данных"),
-            _ => (StatusCodes.Status500InternalServerError, "Внутренняя ошибка сервера.")
+            DomainException ex => (StatusCodes.Status400BadRequest, "Нарушено бизнес-правило.", ex.Message),
+            NotFoundException ex => (StatusCodes.Status404NotFound, "Ресурс не найден.", ex.Message),
+            ConflictException ex => (StatusCodes.Status409Conflict, "Конфликт данных", ex.Message),
+            _ => (StatusCodes.Status500InternalServerError, "Внутренняя ошибка сервера.", "Произошла непредвиденная ошибка. Повторите попытку позже.")
 
         };
-        if (status == StatusCodes.Status400BadRequest)
-            logger.LogError(exception, "Необработанное исключение");
-        httpContext.Response.StatusCode = status;
+        switch (exception)
+        {
+            case NotFoundException:
+                logger.LogInformation(
+                    "Ресурс не найден: {Message}",
+                    exception.Message);
+                break;
 
-        return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext { 
-            HttpContext = httpContext,
-            ProblemDetails = new ProblemDetails
+            case DomainException or ConflictException:
+                logger.LogWarning(
+                    "Запрос отклонён: {Message}",
+                    exception.Message);
+                break;
+
+            default:
+                logger.LogError(
+                    exception,
+                    "Необработанное исключение при обработке {Path}",
+                    httpContext.Request.Path);
+                break;
+        }
+
+        httpContext.Response.StatusCode = statusCode;
+
+        var problemDetails = new ProblemDetails
+        {
+            Status = statusCode,
+            Title = title,
+            Detail = detail,
+            Instance = httpContext.Request.Path
+        };
+
+        problemDetails.Extensions["traceId"] =
+            httpContext.TraceIdentifier;
+        return await problemDetailsService.TryWriteAsync(
+            new ProblemDetailsContext
             {
-                Status = status,
-                Title = title,
-                Detail = status == StatusCodes.Status500InternalServerError ? null : exception.Message
-            }
-        });
+                HttpContext = httpContext,
+                ProblemDetails = problemDetails
+            });
     }
 }
