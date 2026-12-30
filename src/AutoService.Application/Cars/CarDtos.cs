@@ -5,7 +5,6 @@ using System.Text;
 using System.ComponentModel.DataAnnotations;
 using AutoService.Domain.Entities;
 using System.ComponentModel;
-using Xunit.Sdk;
 
 namespace AutoService.Application.Cars;
 
@@ -15,7 +14,9 @@ public record CreateCarRequest(
     [property: Range(1900, 2100)] int Year,
     [property: Required,
                RegularExpression("^[A-HJ-NPR-Z0-9]{17}$", ErrorMessage = "Неккоректный формат VIN")] string Vin,
-    [property: Required, StringLength(9, MinimumLength = 9, ErrorMessage = "Госномер должен содержать 9 символов")] string LicensePlate,
+    [property: Required, StringLength(6, MinimumLength = 6, ErrorMessage = "Госномер должен содержать 6 символов")]
+                [RegularExpression("^[A-Z][0-9]{3}[A-Z]{2}$", ErrorMessage = "Некорректный формат госномера")]
+                string LicensePlate,
     [property: Range(0,1_000_000)] int Mileage
     );
 
