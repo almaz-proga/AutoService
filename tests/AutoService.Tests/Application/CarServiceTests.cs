@@ -4,6 +4,7 @@ using System.Text;
 
 using AutoService.Application.Cars;
 using AutoService.Domain.Entities;
+using AutoService.Domain.Common;
 using AutoService.Application.Common;
 using AutoService.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -86,6 +87,30 @@ public class CarServiceTests
         // Act & Assert
         await Assert.ThrowsAsync<NotFoundException>(
             () => service.GetByClientAsync(999, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task GetByClientAsync_WhenClientHasNoCars_ReturnsEmptyCollection()
+    {
+        //Arrange
+        await using var database =
+             await SqliteTestDatabase.CreateAsync();
+
+        var service = new CarService(database.DbContext);
+
+        var client = new Client(
+            fullname: "Bill",
+            phone: "+799123456",
+            email: "billington@gmail.ru");
+
+        database.DbContext.Clients.Add(client);
+        await database.DbContext.SaveChangesAsync();
+
+        // Act
+        var result = await service.GetByClientAsync(client.Id, CancellationToken.None);
+
+        //Assert
+        Assert.Empty(result);
     }
 
     [Fact]
@@ -231,5 +256,92 @@ public class CarServiceTests
             .SingleAsync(c => c.Id == car.Id);
 
         Assert.Equal("C321BA", updatedCar.LicensePlate);
+    }
+
+    [Fact]
+    public async Task UpdateMileageAsync_WhenMileageDecreases_ThrowsDomainException()
+    {
+        // Arrange
+        await using var database =
+            await SqliteTestDatabase.CreateAsync();
+
+        var service = new CarService(database.DbContext);
+
+        var client = new Client(
+            fullname: "Bill",
+            phone: "+799123456",
+            email: "billington@gmail.ru");
+
+        database.DbContext.Clients.Add(client);
+        await database.DbContext.SaveChangesAsync();
+
+        var car = new Car(
+            client.Id,
+            "Volkswagen",
+            "Passat",
+            2002,
+            "WVWZZZ3CZLE123456",
+            "A123BC",
+            200_000
+            );
+        database.DbContext.Cars.Add(car);
+        await database.DbContext.SaveChangesAsync();
+
+        var request = new UpdateMileageRequest(190_000);
+
+        // Act & Assert
+        await Assert.ThrowsAsync<DomainException>(
+            () => service.UpdateMileageAsync(car.Id, request, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task CreateAsync_WhenVinAlreadyExists_ThrowsConflictException()
+    {
+        // Arrange
+        await using var database =
+            await SqliteTestDatabase.CreateAsync();
+
+        var service = new CarService(database.DbContext);
+
+        var client = new Client(
+            fullname: "Bill",
+            phone: "+799123456",
+            email: "billington@gmail.ru");
+
+        database.DbContext.Clients.Add(client);
+        await database.DbContext.SaveChangesAsync();
+
+        var car = new Car(
+            client.Id,
+            "Volkswagen",
+            "Passat",
+            2002,
+            "WVWZZZ3CZLE123456",
+            "A123BC",
+            200_000
+            );
+        database.DbContext.Cars.Add(car);
+        await database.DbContext.SaveChangesAsync();
+
+        var request = new CreateCarRequest("BMW", "M5", 2012, "WVWZZZ3CZLE123456", "C321BA", 250_000);
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ConflictException>(
+            () => service.CreateAsync(client.Id, request, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task UpdateMileageAsync_WhenCarDoesNotExist_ThrowsNotFoundException()
+    {
+        //Arrange
+        await using var database =
+             await SqliteTestDatabase.CreateAsync();
+
+        var service = new CarService(database.DbContext);
+
+        var request = new UpdateMileageRequest(210_000);
+        // Act & Assert
+        await Assert.ThrowsAsync<NotFoundException>(
+            () => service.UpdateMileageAsync(999, request, CancellationToken.None));
     }
 }
